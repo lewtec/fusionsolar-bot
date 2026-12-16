@@ -2,19 +2,19 @@
 go = "1.27.5"
 goreleaser = "2.20.6"
 svu = "3.4.4"
-"github:lucasew/workspaced" = "0.11.3"
+"github:lewtec/modot" = "0.20.4"
 
 [tasks.install]
 description = "Install dependencies"
 run = "go mod download"
 
 [tasks.fmt]
-description = "Format codebase (workspaced)"
-run = "workspaced codebase format"
+description = "Format codebase (modot)"
+run = "modot codebase format"
 
 [tasks.lint]
-description = "Lint codebase (workspaced)"
-run = "workspaced codebase lint"
+description = "Lint codebase (modot)"
+run = "modot codebase lint"
 
 [tasks.test]
 description = "Run tests"

@@ -19,10 +19,10 @@ runtime always uses a remote CDP endpoint (`BROWSER_CDP`).
 | svu config | **`.svu.yml`**: `tag.prefix: ""`, `always: true`, `v0: true` |
 | Remove | `version.txt`, `make_release`, `//go:embed version.txt`, multi-stage compile-in-Docker release path |
 | Version in binary | **`internal/version`** (default `"dev"`) + ldflags `-X github.com/lewtec/fusionsolar-bot/internal/version.version={{ .Version }}`; `--version` / callers use that package |
-| Release DX | mise tools `goreleaser` + `svu` + workspaced; `mise release <next\|major\|minor\|patch>` → `git tag $(svu …)` → `goreleaser release --clean` |
+| Release DX | mise tools `goreleaser` + `svu` + modot; `mise release <next\|major\|minor\|patch>` → `git tag $(svu …)` → `goreleaser release --clean` |
 | CI on push/PR | **`mise run ci` only** (fmt, lint, test, build). **No release** on push |
 | Release trigger | **`workflow_dispatch` only** when `new_version` is set. **No** tag triggers (avoid re-entry). **No** Saturday schedule |
-| Quality bar | Sibling-shaped `mise` tasks; **fmt/lint via workspaced** (`workspaced codebase format` / `workspaced codebase lint`). No golangci product beyond what workspaced drives |
+| Quality bar | Sibling-shaped `mise` tasks; **fmt/lint via modot** (`modot codebase format` / `modot codebase lint`). No golangci product beyond what modot drives |
 | Build matrix (binaries) | **linux** only, **amd64** + **arm64**. No darwin/windows; others build from source |
 | Multi-arch | Binaries multi-arch is trivial → keep. **Images:** multi-arch only if trivial → **not** (ship **linux/amd64** image only) |
 | Containers | **Yes** — GoReleaser **`dockers_v2`** → `ghcr.io/lewtec/{{ .ProjectName }}` tags `{{ .Version }}` + `latest` |
@@ -38,7 +38,8 @@ runtime always uses a remote CDP endpoint (`BROWSER_CDP`).
 ```
 .goreleaser.yaml
 .svu.yml
-mise.toml                 # go, goreleaser, svu, github:lucasew/workspaced; tasks below
+mise.toml                 # go, goreleaser, svu, github:lewtec/modot; tasks below
+modot.lock.json           # modot lazy-tool pins (built-in codebase prelude needs no modot.cue)
 Dockerfile                # runtime only for dockers_v2
 internal/version/         # version string + default "dev"
 .github/workflows/autorelease.yml
@@ -52,14 +53,14 @@ action.yml                # image from action_ref → ghcr.io/lewtec/fusionsolar
 | Task | Role |
 |------|------|
 | `install` | Module download / tidy as appropriate |
-| `fmt` | `workspaced codebase format` |
-| `lint` | `workspaced codebase lint` |
+| `fmt` | `modot codebase format` |
+| `lint` | `modot codebase lint` |
 | `test` | `go test ./...` |
 | `build` | `go build` for `./cmd/fusionsolar-bot` |
 | `ci` | depends on fmt, lint, test, build (order as siblings) |
 | `release` | depends on `ci`; usage arg `next\|major\|minor\|patch` (default `next`); tag with svu then `goreleaser release --clean` |
 
-Tool pins: Go ~1.26 (match current toolchain), goreleaser ~2.17, svu 3.3.0, workspaced latest pin in `mise.toml` (currently 0.11.3).
+Tool pins: Go ~1.26 (match current toolchain), goreleaser ~2.17, svu 3.3.0, modot latest pin in `mise.toml` (currently 0.20.4).
 
 ## GoReleaser (v2)
 
